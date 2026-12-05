@@ -138,6 +138,19 @@ body    = {entry_id, decision: "review_queue", auto_send: false, source, created
 运行期加载拒绝改过的 Schema）、复核队列（入队、拒收、幂等去重、投递失败降级、无发送方法）、
 CLI（退出码与 `与预期一致 10/10`）、lint（金额类文本不改结论）。
 
+## CI
+
+`.github/workflows/schema-ci.yml`：push / pull_request / workflow_dispatch 触发，依次跑
+样例矩阵 → 注册表一致性 → `python -m pytest`（Ubuntu + Python 3.11）。
+
+| 运行 | 内容 | 结论 | 链接 |
+| --- | --- | --- | --- |
+| 47552167000 | 当前代码，142 passed | success | [runs/47552167000](https://github.com/laisy25/clawhunt-2444-community-copy-schema/actions/runs/47552167000) |
+| 47551878591 | 首次提交，133 passed | success | [runs/47551878591](https://github.com/laisy25/clawhunt-2444-community-copy-schema/actions/runs/47551878591) |
+
+运行日志摘要见 `evidence/ci-run.txt`（含 `与预期一致 10/10`、`注册表校验通过`、`142 passed`）。
+补 README 链接的那次提交只改文档，同样跑绿，可在仓库 Actions 列表看到。
+
 ## 不含项与修改边界
 
 - 不含文案生成模型本身与提示词调优：本单只交付字段约束、样例与校验。

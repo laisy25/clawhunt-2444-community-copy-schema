@@ -1,0 +1,59 @@
+S5-OPS-021 社群朋友圈文案 Schema · GitHub Actions 运行证据
+
+run 47551878591
+{"conclusion":"success","createdAt":"2026-12-05T18:08:08Z","displayTitle":"S5-OPS-021 community copy schema: draft 2020-12, registry, 10 fiction…","headSha":"1dc44207f2b108cda312a02a5e8ab561b77ee836","status":"completed","url":"https://github.com/laisy25/clawhunt-2444-community-copy-schema/actions/runs/47551878591","workflowName":"schema-ci"}
+test	样例矩阵（5 合法通过 / 5 非法失败）	﻿2026-12-05T18:08:15.9083299Z ##[group]Run python tools/validate_community_copy.py --samples samples/ops | tee /tmp/matrix.txt
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9084035Z ^[[36;1mpython tools/validate_community_copy.py --samples samples/ops | tee /tmp/matrix.txt^[[0m
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9122298Z shell: /usr/bin/bash -e {0}
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9122569Z env:
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9122855Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9123313Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9123749Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9124150Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9124539Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9124919Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:15.9125244Z ##[endgroup]
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1198361Z 样例矩阵：samples/ops（Schema schemas/ops/community_copy.v1.json）
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1199551Z 样例                                            期望      实际      结论  违规
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1200559Z valid/event_recap_medium.json                 pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1201448Z valid/resource_match_digest.json              pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1202384Z valid/new_member_welcome.json                 pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1203213Z valid/site_visit_notice.json                  pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1203820Z valid/monthly_ops_brief.json                  pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1204490Z invalid/missing_long.json                     fail    fail    一致  required
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1205480Z invalid/reminders_day_duplicate.json          fail    fail    一致  reminder_day_duplicate
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1206294Z invalid/suggested_time_25_00.json             fail    fail    一致  pattern
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1206830Z invalid/short_too_long.json                   fail    fail    一致  maxLength
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1207392Z invalid/auto_send_key.json                    fail    fail    一致  additionalProperties
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:08:16.1207837Z 与预期一致 10/10
+test	注册表一致性（$id / sha256）	2026-12-05T18:08:16.2432873Z ✅ 注册表校验通过：1 条登记，$id / sha256 / 必填项一致
+test	单元测试	2026-12-05T18:08:19.2744100Z ============================= 133 passed in 2.70s ==============================
+
+run 47552167000
+{"conclusion":"success","createdAt":"2026-12-05T18:11:02Z","displayTitle":"queue: 幂等去重与投递失败降级；run-time 注册表哈希校验；142 passed","headSha":"470ecc44af636b7bd9a42d72e306715771985ce1","status":"completed","url":"https://github.com/laisy25/clawhunt-2444-community-copy-schema/actions/runs/47552167000","workflowName":"schema-ci"}
+test	样例矩阵（5 合法通过 / 5 非法失败）	﻿2026-12-05T18:11:10.5194366Z ##[group]Run python tools/validate_community_copy.py --samples samples/ops | tee /tmp/matrix.txt
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5194947Z ^[[36;1mpython tools/validate_community_copy.py --samples samples/ops | tee /tmp/matrix.txt^[[0m
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5226065Z shell: /usr/bin/bash -e {0}
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5226285Z env:
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5226514Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5226872Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5227219Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5227538Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5227843Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5228146Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.5228410Z ##[endgroup]
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6838446Z 样例矩阵：samples/ops（Schema schemas/ops/community_copy.v1.json）
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6839326Z 样例                                            期望      实际      结论  违规
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6840045Z valid/event_recap_medium.json                 pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6840609Z valid/resource_match_digest.json              pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6841141Z valid/new_member_welcome.json                 pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6841689Z valid/site_visit_notice.json                  pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6842377Z valid/monthly_ops_brief.json                  pass    pass    一致  -
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6842974Z invalid/missing_long.json                     fail    fail    一致  required
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6843825Z invalid/reminders_day_duplicate.json          fail    fail    一致  reminder_day_duplicate
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6844476Z invalid/suggested_time_25_00.json             fail    fail    一致  pattern
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6845041Z invalid/short_too_long.json                   fail    fail    一致  maxLength
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6845673Z invalid/auto_send_key.json                    fail    fail    一致  additionalProperties
+test	样例矩阵（5 合法通过 / 5 非法失败）	2026-12-05T18:11:10.6846196Z 与预期一致 10/10
+test	注册表一致性（$id / sha256）	2026-12-05T18:11:10.8194643Z ✅ 注册表校验通过：1 条登记，$id / sha256 / 必填项一致
+test	单元测试	2026-12-05T18:11:13.2483660Z ============================= 142 passed in 2.16s ==============================

@@ -14,6 +14,10 @@
 
 顶层封闭：写入 `auto_send`、`send_at`、`scheduled_at` 之类的字段一律判为非法——**这份 Schema 里不存在发送开关**。
 
+**AI 不计算金额**：Schema 不承载任何金额 / 价格字段，校验器也不做金额运算；正文里出现「200 元」这类文本，
+只由 lint 产出一条 `amount_like` 提示交人工核对（`docs/field-table.md` 与 README「不含项」都写明）。
+**校验通过只进复核队列**：`decision=review_queue`、`auto_send=false`，队列桩没有发送方法。
+
 ## 二、`variants`（三个长度档位）
 
 | 字段 | 类型 | 必填 | 上限 | 用途 | 违反时 |
@@ -51,11 +55,12 @@
 | 字段 | 类型 | 必填 | 约束 | 说明 | 违反时 |
 | --- | --- | --- | --- | --- | --- |
 | `suggested_slots[].channel` | string | 是 | 枚举 `社群` / `朋友圈` | 发布渠道 | 其他值 → `enum` |
-| `suggested_slots[].day` | string | 是 | 枚举 `T-3` / `T-1` / `T-0` / `T+1` | 相对活动日，与 `reminders.day` 同一枚举 | 越界 → `enum` |
+| `suggested_slots[].day` | string | 是 | 枚举 `T-3` / `T-1` / `T-0` / `T+1` | 相对活动日。**假设（待客户确认）**：本单范围里只写了「day」，没有给取值集合，此处按与 `reminders.day` 同一枚举收窄；若客户原意是绝对日期或星期，改这一处 enum 即可 | 越界 → `enum` |
 | `suggested_slots[].time` | string | 是 | HH:MM，同 `suggested_time` 的正则 | **仅供员工参考**，任何模块不得据此自动发送 | 越界 → `pattern` |
 
 `day` 采用的是和 `reminders` 相同的相对日枚举——本单范围里没有给出别的取值集合，
-用同一套枚举可以让「提醒」和「发布时段」对得上；如果后续要改成绝对日期，改这一处枚举即可。
+用同一套枚举可以让「提醒」和「发布时段」对得上。这是**本方案的收窄解释，需客户确认**：
+若原意是绝对日期或星期几，只改这一处 enum 与字段说明，测试断言跟着改。
 
 ## 五、`lint_issues`（可选）
 

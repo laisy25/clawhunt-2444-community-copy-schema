@@ -55,7 +55,7 @@ python tools/validate_community_copy.py --file samples/ops/invalid/suggested_tim
 | 顶层 | `additionalProperties=false`，必填 `variants` / `reminders` / `suggested_slots`，可选 `lint_issues` |
 | `variants` | 对象，必填 `short`(≤60 字) / `medium`(≤150 字) / `long`(≤300 字)，封闭 |
 | `reminders` | 3–4 项；`day` ∈ {T-3, T-1, T-0, T+1} 且互不重复；`suggested_time` 匹配 `HH:MM`；`text` ≤80 字 |
-| `suggested_slots` | 1–4 项；`channel` ∈ {社群, 朋友圈}；`day` 同上枚举；`time` 匹配 `HH:MM` |
+| `suggested_slots` | 1–4 项；`channel` ∈ {社群, 朋友圈}；`day` 同枚举（本方案按相对日收窄，需客户确认）；`time` 匹配 `HH:MM` |
 | `lint_issues` | 可选，≤20 项；`code` 枚举 6 种；不参与通过/失败判定 |
 
 每个对象的 `additionalProperties` 都是 `false`（测试 `test_every_object_is_closed` 逐层遍历断言），
@@ -154,7 +154,9 @@ CLI（退出码与 `与预期一致 10/10`）、lint（金额类文本不改结�
 ## 不含项与修改边界
 
 - 不含文案生成模型本身与提示词调优：本单只交付字段约束、样例与校验。
+- 不含金额计算与金额字段：AI 不计算金额，Schema 不承载金额；正文里的金额样文本只进 lint 提示、交人工核对。
 - 不含真实网关实现与发送通道：S5-GW 与小程序端的工单负责；这里只有接口桩。
+- 不含 lint_issues 命中后的业务处置规则（只提示、不判定，处置归运营）。
 - 不含 Figma 等设计稿；不引入任何向境外发送数据的第三方 SDK。
 - 修改边界：验收标准 4 条不变的前提下，`enum` 取值集合与字数上限的调整按「改 Schema → 跑测试 →
   `tools/check_registry.py --update`」走；若客户要求改 `day` 的语义（相对日改成绝对日期），

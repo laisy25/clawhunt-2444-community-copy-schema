@@ -9,7 +9,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `variants` | object | 是 | `additionalProperties=false`，必填 `short`/`medium`/`long` | 同一文案的三个长度档位；三档都必填，互不裁剪 | 缺档 → `required`；多写档位 → `additionalProperties` |
 | `reminders` | array | 是 | 3–4 项，`uniqueItems=true`，每个 `day` 至多一次 | 发布前提醒清单，按相对活动日的时点组织 | 条数越界 → `minItems`/`maxItems`；同 day 重复 → `reminder_day_duplicate` |
-| `suggested_slots` | array | 是 | 1–4 项 | 建议发布时段（渠道 + 相对日 + 时刻），**只供员工参考** | 条数越界 → `minItems`/`maxItems`；渠道未知 → `enum` |
+| `suggested_slots` | array | 是 | 1–4 项 | 建议发布时段（渠道 + 相对日 + 时刻）。**仅供员工参考，任何模块都不得据此自动发送** | 条数越界 → `minItems`/`maxItems`；渠道未知 → `enum` |
 | `lint_issues` | array | 否 | 最多 20 项 | 静态检查提示；不改变校验结论，也不会被发送 | 结构不符 → `additionalProperties`/`required`/`enum` |
 
 顶层封闭：写入 `auto_send`、`send_at`、`scheduled_at` 之类的字段一律判为非法——**这份 Schema 里不存在发送开关**。
@@ -56,7 +56,7 @@
 | --- | --- | --- | --- | --- | --- |
 | `suggested_slots[].channel` | string | 是 | 枚举 `社群` / `朋友圈` | 发布渠道 | 其他值 → `enum` |
 | `suggested_slots[].day` | string | 是 | 枚举 `T-3` / `T-1` / `T-0` / `T+1` | 相对活动日。**假设（待客户确认）**：本单范围里只写了「day」，没有给取值集合，此处按与 `reminders.day` 同一枚举收窄；若客户原意是绝对日期或星期，改这一处 enum 即可 | 越界 → `enum` |
-| `suggested_slots[].time` | string | 是 | HH:MM，同 `suggested_time` 的正则 | **仅供员工参考**，任何模块不得据此自动发送 | 越界 → `pattern` |
+| `suggested_slots[].time` | string | 是 | HH:MM，同 `suggested_time` 的正则 | **仅供员工参考，任何模块都不得据此自动发送**；不写发送队列、不建定时任务 | 越界 → `pattern` |
 
 `day` 采用的是和 `reminders` 相同的相对日枚举——本单范围里没有给出别的取值集合，
 用同一套枚举可以让「提醒」和「发布时段」对得上。这是**本方案的收窄解释，需客户确认**：

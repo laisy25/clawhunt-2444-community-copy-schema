@@ -1,0 +1,39 @@
+S5-OPS-021 社群朋友圈文案 Schema · 测试与校验证据
+$ C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe tools/validate_community_copy.py --samples samples/ops
+样例矩阵：samples\ops（Schema schemas\ops\community_copy.v1.json）
+样例                                            期望      实际      结论  违规
+valid/event_recap_medium.json                 pass    pass    一致  -
+valid/resource_match_digest.json              pass    pass    一致  -
+valid/new_member_welcome.json                 pass    pass    一致  -
+valid/site_visit_notice.json                  pass    pass    一致  -
+valid/monthly_ops_brief.json                  pass    pass    一致  -
+invalid/missing_long.json                     fail    fail    一致  required
+invalid/reminders_day_duplicate.json          fail    fail    一致  reminder_day_duplicate
+invalid/suggested_time_25_00.json             fail    fail    一致  pattern
+invalid/short_too_long.json                   fail    fail    一致  maxLength
+invalid/auto_send_key.json                    fail    fail    一致  additionalProperties
+与预期一致 10/10
+
+$ C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe tools/check_registry.py
+✅ 注册表校验通过：1 条登记，$id / sha256 / 必填项一致
+
+$ C:\Users\36315\AppData\Local\Programs\Python\Python314\python.exe -m pytest
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
+Using --randomly-seed=2454109865
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2444
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, hypothesis-6.170.28, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 133 items
+
+tests\test_queue.py .........                                            [  6%]
+tests\test_samples.py ....................................               [ 33%]
+tests\test_lint.py .......                                               [ 39%]
+tests\test_registry.py ...........                                       [ 47%]
+tests\test_schema_structure.py .........................                 [ 66%]
+tests\test_boundaries.py .....................................           [ 93%]
+tests\test_cli.py ........                                               [100%]
+
+============================= 133 passed in 5.20s =============================

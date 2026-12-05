@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.member-space.invalid/ops/community_copy.v1.json",
+  "title": "会员空间平台 · 社群朋友圈文案输出 Schema v1",
+  "description": "运营辅助模块（方案/文案/会后总结）中「社群朋友圈文案」输出的字段约束。校验通过的内容只进 AI 复核队列（decision=review_queue、auto_send=false），不得直接对外发送；本 Schema 没有任何发送字段或发送开关。AI 不计算金额，本 Schema 也不承载金额字段。reminders.suggested_time 与 suggested_slots 仅供员工参考，任何模块都不得据此自动发送。全部样例均为虚构数据。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "variants",
+    "reminders",
+    "suggested_slots"
+  ],
+  "properties": {
+    "variants": {
+      "type": "object",
+      "description": "同一文案的三个长度档位，三档都必填且互相独立；档位由员工选用，不做篇幅自动裁剪。字数按 Unicode 码点计（一个汉字计 1 字）。",
+      "additionalProperties": false,
+      "required": [
+        "short",
+        "medium",
+        "long"
+      ],
+      "properties": {
+        "short": {
+          "type": "string",
+          "description": "短档文案：≤60 字，用于社群接龙、朋友圈评论等窄位；只写提示与邀请，不写金额、不写保证性承诺。",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+        },
+        "medium": {
+          "type": "string",
+          "description": "中档文案：≤150 字，用于朋友圈正文与社群群发；不写金额、不写联系方式、不出现客户名称。",
+          "minLength": 1,
+          "maxLength": 150,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+        },
+        "long": {
+          "type": "string",
+          "description": "长档文案：≤300 字，用于公众号转载与活动长图文案；不写金额、不写联系方式、不出现客户名称。",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+        }
+      }
+    },
+    "reminders": {
+      "type": "array",
+      "description": "发布前提醒清单：3–4 项，每项一个相对活动日的时点。day 必须互不重复（同一时点只能提醒一次）；suggested_time 只是建议时刻，仅供员工参考，任何模块都不得据此自动发送。",
+      "minItems": 3,
+      "maxItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "suggested_time",
+          "text"
+        ],
+        "properties": {
+          "day": {
+            "type": "string",
+            "enum": [
+              "T-3",
+              "T-1",
+              "T-0",
+              "T+1"
+            ],
+            "description": "相对活动日：T-3 提前三天、T-1 提前一天、T-0 当天、T+1 次日。取值固定四种。"
+          },
+          "suggested_time": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "建议时点，24 小时制 HH:MM（00:00–23:59，必须两位补零，如 09:30）。仅供员工参考，任何模块都不得据此自动发送；本字段不参与定时任务、不写发送队列。"
+          },
+          "text": {
+            "type": "string",
+            "description": "提醒文案：≤80 字，写清这一步该做什么；不写金额与联系方式。",
+            "minLength": 1,
+            "maxLength": 80,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "description": "同一 day 至多出现一次（T-3）",
+          "not": {
+            "contains": {
+              "required": [
+                "day"
+              ],
+              "properties": {
+                "day": {
+                  "const": "T-3"
+                }
+              }
+            },
+            "minContains": 2
+          }
+        },
+        {
+          "description": "同一 day 至多出现一次（T-1）",
+          "not": {
+            "contains": {
+              "required": [
+                "day"
+              ],
+              "properties": {
+                "day": {
+                  "const": "T-1"
+                }
+              }
+            },
+            "minContains": 2
+          }
+        },
+        {
+          "description": "同一 day 至多出现一次（T-0）",
+          "not": {
+            "contains": {
+              "required": [
+                "day"
+              ],
+              "properties": {
+                "day": {
+                  "const": "T-0"
+                }
+              }
+            },
+            "minContains": 2
+          }
+        },
+        {
+          "description": "同一 day 至多出现一次（T+1）",
+          "not": {
+            "contains": {
+              "required": [
+                "day"
+              ],
+              "properties": {
+                "day": {
+                  "const": "T+1"
+                }
+              }
+            },
+            "minContains": 2
+          }
+        }
+      ]
+    },
+    "suggested_slots": {
+      "type": "array",
+      "description": "建议发布时段：1–4 项，每个时段一个渠道 + 相对活动日 + 时刻。与 reminders.suggested_time 一样，仅作员工参考，任何模块都不得据此自动发送或创建定时任务。",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "day",
+          "time"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "enum": [
+              "社群",
+              "朋友圈"
+            ],
+            "description": "发布渠道，取值两种：社群（微信群）或朋友圈。"
+          },
+          "day": {
+            "type": "string",
+            "enum": [
+              "T-3",
+              "T-1",
+              "T-0",
+              "T+1"
+            ],
+            "description": "相对活动日，与 reminders.day 同一枚举：T-3 / T-1 / T-0 / T+1。"
+          },
+          "time": {
+            "type": "string",
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+            "description": "建议时刻，24 小时制 HH:MM。仅供员工参考，任何模块都不得据此自动发送。"
+          }
+        }
+      }
+    },
+    "lint_issues": {
+      "type": "array",
+      "description": "可选的静态检查提示：只描述建议，不改变校验结论，也不会被发送；为空数组表示无提示。",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "too_long",
+              "too_short",
+              "tier_order",
+              "amount_like",
+              "forbidden_word",
+              "tone"
+            ],
+            "description": "检查项代码。"
+          },
+          "field": {
+            "type": "string",
+            "description": "命中的字段路径，如 variants.short；≤64 字符。",
+            "maxLength": 64,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+          },
+          "message": {
+            "type": "string",
+            "description": "人读提示：≤200 字。",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+          }
+        }
+      }
+    }
+  },
+  "x-send-policy": {
+    "auto_send": false,
+    "landing": "review_queue",
+    "note": "任何模块都不得依据 suggested_time / suggested_slots 自动发送；校验通过的内容只进 AI 复核队列，由员工确认后手工发布。Schema 顶层 additionalProperties=false，写入 auto_send / send_at 之类字段会被直接判为非法。"
+  },
+  "x-amount-policy": "AI 不计算金额；本 Schema 不承载金额字段，出现金额类文本由 lint_issues 提示人工复核。",
+  "x-length-unit": "Unicode 码点；一个汉字、一个字母、一个数字均计 1。"
+}

@@ -1,0 +1,38 @@
+name: schema-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安装依赖
+        run: python -m pip install -r requirements.txt pytest
+
+      - name: 样例矩阵（5 合法通过 / 5 非法失败）
+        run: python tools/validate_community_copy.py --samples samples/ops | tee /tmp/matrix.txt
+
+      - name: 注册表一致性（$id / sha256）
+        run: python tools/check_registry.py
+
+      - name: 单元测试
+        run: python -m pytest
+
+      - name: 归档证据
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence
+          path: |
+            /tmp/matrix.txt
+          if-no-files-found: warn

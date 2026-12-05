@@ -1,0 +1,57 @@
+{
+  "schema": "schemas/ops/community_copy.v1.json",
+  "schema_id": "https://schemas.member-space.invalid/ops/community_copy.v1.json",
+  "note": "10 份全部虚构样例：5 份合法（expect=pass）、5 份非法（expect=fail）。invalid 里每份只放一个可被单条验收标准定位的错误。",
+  "samples": [
+    {
+      "file": "valid/event_recap_medium.json",
+      "expect": "pass",
+      "reason": "活动回顾：三档文案齐全（40 / 73 / 202 字），3 条提醒分布在 T-3 / T-1 / T-0，2 个建议时段"
+    },
+    {
+      "file": "valid/resource_match_digest.json",
+      "expect": "pass",
+      "reason": "资源对接周报：4 条提醒覆盖 T-3 / T-1 / T-0 / T+1 四个不同 day，4 个建议时段达到上限"
+    },
+    {
+      "file": "valid/new_member_welcome.json",
+      "expect": "pass",
+      "reason": "新会员欢迎：带可选 lint_issues 空数组，1 个建议时段（下限）"
+    },
+    {
+      "file": "valid/site_visit_notice.json",
+      "expect": "pass",
+      "reason": "走访通知：提醒跳过 T-0（T-3 / T-1 / T+1），证明 day 不必连续，只要求互不重复"
+    },
+    {
+      "file": "valid/monthly_ops_brief.json",
+      "expect": "pass",
+      "reason": "月度简报：4 条提醒、3 个建议时段，含 T+1 次日复盘提醒"
+    },
+    {
+      "file": "invalid/missing_long.json",
+      "expect": "fail",
+      "reason": "验收 1：variants 少了 long 档位 → required 失败"
+    },
+    {
+      "file": "invalid/reminders_day_duplicate.json",
+      "expect": "fail",
+      "reason": "验收 2：reminders 两条都是 T-1（文本不同，uniqueItems 抓不到）→ 每个 day 的 contains/minContains 反查失败"
+    },
+    {
+      "file": "invalid/suggested_time_25_00.json",
+      "expect": "fail",
+      "reason": "验收 3：reminders[1].suggested_time=25:00 → pattern 失败"
+    },
+    {
+      "file": "invalid/short_too_long.json",
+      "expect": "fail",
+      "reason": "short 档 61 字 > 60 → maxLength 失败"
+    },
+    {
+      "file": "invalid/auto_send_key.json",
+      "expect": "fail",
+      "reason": "顶层写入 auto_send=true → additionalProperties 失败：本 Schema 不存在发送开关"
+    }
+  ]
+}

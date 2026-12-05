@@ -1,0 +1,24 @@
+{
+  "registry_version": "1",
+  "note": "S5 阶段 Schema 注册表：所有供模型网关（S5-GW）调用的输出 Schema 必须在此登记，未登记的 Schema 网关拒绝加载。登记信息与 Schema 文件的 $id / sha256 由 tools/check_registry.py 与 tests/test_registry.py 双向校验。",
+  "schemas": [
+    {
+      "schema_id": "https://schemas.member-space.invalid/ops/community_copy.v1.json",
+      "name": "ops.community_copy",
+      "version": "1.0.0",
+      "path": "schemas/ops/community_copy.v1.json",
+      "stage": "v",
+      "module": "运营辅助（方案、文案、会后总结）",
+      "task": "S5-OPS-021",
+      "status": "draft",
+      "landing": "review_queue",
+      "auto_send": false,
+      "sha256": "ea9d8d83614b13824807baf7a510899d09b08e87332816be086517574060b7b2",
+      "owner": "核心团队（运营辅助）",
+      "consumers": [
+        "S5-GW 模型网关（输出校验）",
+        "AI 复核队列（入队前校验）"
+      ]
+    }
+  ]
+}

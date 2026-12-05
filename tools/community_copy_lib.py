@@ -334,3 +334,35 @@ def load_samples(samples_dir: Path | str | None = None) -> list[tuple[str, dict]
 def schema_sha256(path: Path | str | None = None) -> str:
     data = Path(path or SCHEMA_PATH).read_bytes()
     return hashlib.sha256(data).hexdigest()
+
+
+def load_schema_verified(
+    path: Path | str | None = None, registry_path: Path | str | None = None
+) -> dict:
+    """加载 Schema 前先对注册表校验 sha256：多实例部署时防止各实例加载到不同版本。
+
+    登记缺失或哈希不一致 → RegistryMismatchError，宁可拒绝加载也不跑错版本。
+    """
+    path = Path(path or SCHEMA_PATH)
+    registry_path = Path(registry_path or REGISTRY_PATH)
+    schema = load_json(path)
+    actual = schema_sha256(path)
+    registry = load_json(registry_path)
+    entry = next(
+        (e for e in registry.get("schemas", []) if e.get("schema_id") == schema.get("$id")),
+        None,
+    )
+    if entry is None:
+        raise RegistryMismatchError(f"Schema 未登记：{schema.get('$id')}")
+    if entry.get("sha256") != actual:
+        raise RegistryMismatchError(
+            f"Schema 哈希与登记不一致（登记 {entry.get('sha256')} / 实际 {actual}）；"
+            "改完 Schema 需执行 python tools/check_registry.py --update"
+        )
+    if entry.get("auto_send") is not False:
+        raise RegistryMismatchError("登记 auto_send 必须为 false")
+    return schema
+
+
+class RegistryMismatchError(RuntimeError):
+    """注册表与 Schema 文件不一致。"""

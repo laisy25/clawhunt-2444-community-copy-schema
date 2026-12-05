@@ -59,9 +59,51 @@ def test_suggested_time_is_reference_only(base_payload):
 def test_entries_have_unique_ids(base_payload):
     q = ReviewQueueStub()
     a = q.submit(base_payload)
-    b = q.submit(base_payload)
+    other = deep(base_payload)
+    other["variants"]["medium"] = "换一个说法，中档文案。"
+    b = q.submit(other)
     assert a.entry_id != b.entry_id
     assert q.get(b.entry_id).entry_id == b.entry_id
+
+
+def test_resubmit_same_payload_is_idempotent(base_payload):
+    """重试 / 重复提交不产生第二条待复核记录（按规范化 payload 的 sha256 去重）。"""
+    q = ReviewQueueStub()
+    a = q.submit(deep(base_payload))
+    b = q.submit(deep(base_payload))
+    assert a.entry_id == b.entry_id
+    assert len(q.list_entries()) == 1
+    assert a.payload_sha256 == b.payload_sha256
+
+
+def test_different_content_creates_second_entry(base_payload):
+    q = ReviewQueueStub()
+    a = q.submit(base_payload)
+    other = deep(base_payload)
+    other["variants"]["short"] = "换个说法的短档文案。"
+    b = q.submit(other)
+    assert a.entry_id != b.entry_id
+    assert len(q.list_entries()) == 2
+
+
+def test_gateway_failure_degrades_without_losing_the_draft(base_payload):
+    """投递失败不丢稿：条目降级为 pending_gateway，仍在队列里等重投。"""
+    q = ReviewQueueStub()
+    entry = q.submit(base_payload, deliver=True)
+    assert entry.state == "pending_gateway"
+    assert "POST" in entry.last_error or "发送" in entry.last_error
+    assert len(q.pending()) == 1
+    # 重投仍然失败，但条目不会被丢掉
+    again = q.retry_pending()
+    assert [e.state for e in again] == ["pending_gateway"]
+    assert len(q.list_entries()) == 1
+
+
+def test_entry_carries_payload_digest_for_audit(base_payload):
+    q = ReviewQueueStub()
+    entry = q.submit(base_payload)
+    assert len(entry.payload_sha256) == 64
+    assert entry.as_dict()["payload_sha256"] == entry.payload_sha256
 
 
 def test_env_config_read_only_from_environment(monkeypatch):

@@ -2,7 +2,7 @@
 
 运营辅助模块里「社群 / 朋友圈文案」这一项输出的字段约束：`schemas/ops/community_copy.v1.json`
 （JSON Schema **draft 2020-12**），已登记到 `schemas/registry.json`，附 10 份虚构样例（5 合法 + 5 非法）、
-字段说明表与 133 条单元测试。
+字段说明表与 142 条单元测试。
 
 三条贯穿全篇的规则写进了 Schema 本身，而不是文档里的一句提醒：
 
@@ -21,12 +21,12 @@
 ```
 schemas/ops/community_copy.v1.json   Schema 本体（draft 2020-12，字段说明内嵌 description）
 schemas/registry.json                注册表：未登记的 Schema 网关不加载；含 sha256
-tools/community_copy_lib.py          校验库：Schema 校验 + day 唯一性代码检查 + lint 建议
+tools/community_copy_lib.py          校验库：Schema 校验 + day 唯一性代码检查 + lint 建议 + 运行期哈希校验加载
 tools/validate_community_copy.py     校验 CLI（单份 / 样例矩阵）
 tools/check_registry.py              注册表一致性 CLI（--update 回填 sha256）
 samples/ops/                         10 份虚构样例 + manifest.json
 integration/review_queue_stub.py     S5-GW 复核队列接口桩（只入队，不发送）
-tests/                               133 条单元测试（结构 / 样例 / 边界 / 注册表 / 队列 / CLI / lint）
+tests/                               142 条单元测试（结构 / 样例 / 边界 / 注册表 / 队列 / CLI / lint）
 docs/field-table.md                  字段说明表（逐字段：类型、必填、约束、违反时的错误码）
 evidence/tests.txt                   pytest + 样例矩阵 + 注册表校验的实跑输出
 ```
@@ -37,7 +37,7 @@ evidence/tests.txt                   pytest + 样例矩阵 + 注册表校验的�
 pip install -r requirements.txt      # 只有 jsonschema；pytest 用系统已有的
 python tools/validate_community_copy.py --samples samples/ops   # 末行：与预期一致 10/10
 python tools/check_registry.py                                  # 注册表 $id / sha256 一致
-python -m pytest                                                # 133 passed
+python -m pytest                                                # 142 passed
 ```
 
 单份校验：
@@ -110,7 +110,12 @@ body    = {entry_id, decision: "review_queue", auto_send: false, source, created
 ```
 
 - 网关侧加载 Schema 前先查 `schemas/registry.json`：未登记、或 `sha256` 与文件不一致的 Schema 直接拒绝加载
-  （`tools/check_registry.py`，测试 `test_registry_check_detects_sha_drift` 覆盖）。
+  （`tools/check_registry.py` 与运行期 `load_schema_verified()`，测试 `test_registry_check_detects_sha_drift`、
+  `test_verified_load_detects_edited_schema` 覆盖）。
+- 幂等：同一份 payload 按规范化（键排序、压缩空白）后的 sha256 去重，重试或重复提交只落一条待复核记录
+  （`test_resubmit_same_payload_is_idempotent`）。
+- 失败不丢稿：投递网关失败（未实现 / 超时 / IO 错误）时条目降级为 `pending_gateway` 并记录 `last_error`，
+  仍留在队列里，`retry_pending()` 可重投（`test_gateway_failure_degrades_without_losing_the_draft`）。
 - 队列条目固定 `auto_send=False`；`suggested_time` / `suggested_slots` 不参与任何定时或发送判断。
 
 ## 数据与配置来源
@@ -125,12 +130,13 @@ body    = {entry_id, decision: "review_queue", auto_send: false, source, created
 
 ## 测试
 
-`python -m pytest` → `133 passed`（`evidence/tests.txt` 末行）。
+`python -m pytest` → `142 passed`（`evidence/tests.txt` 末行）。
 
 覆盖：Schema 结构自检（封闭性、上限、枚举、`day` 唯一性编码、说明齐全、无发送字段）、
 10 份样例矩阵、边界（60/61、150/151、300/301、80/81、3–4 条、1–4 个时段）、
-封闭性反例（顶层/嵌套 6 种额外字段）、注册表（sha 漂移、缺文件、重复登记、`auto_send=true`）、
-复核队列（入队、拒收、无发送方法）、CLI（退出码与 `与预期一致 10/10`）、lint（金额类文本不改结论）。
+封闭性反例（顶层/嵌套 6 种额外字段）、注册表（sha 漂移、缺文件、重复登记、`auto_send=true`、
+运行期加载拒绝改过的 Schema）、复核队列（入队、拒收、幂等去重、投递失败降级、无发送方法）、
+CLI（退出码与 `与预期一致 10/10`）、lint（金额类文本不改结论）。
 
 ## 不含项与修改边界
 
